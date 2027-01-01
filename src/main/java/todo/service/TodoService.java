@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import todo.model.Task;
 import todo.model.TodoList;
 import todo.model.User;
 
@@ -21,6 +22,7 @@ public class TodoService {
     private final Clock clock;
     private final Map<Long, User> users = new LinkedHashMap<>();
     private final Map<Long, TodoList> lists = new LinkedHashMap<>();
+    private final Map<Long, Task> tasks = new LinkedHashMap<>();
     private long nextUserId = 1;
     private long nextListId = 1;
     private User currentUser;
