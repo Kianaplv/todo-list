@@ -1,0 +1,23 @@
+skinparam defaultFontName Vazirmatn
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #475569
+skinparam class {
+  BackgroundColor #ffffff
+  BorderColor #475569
+  HeaderBackgroundColor #eef4ff
+}
+skinparam package {
+  BorderColor #94a3b8
+  BackgroundColor #f8fafc
+}
+skinparam noteBackgroundColor #fff7ed
+skinparam noteBorderColor #c2410c
+skinparam classAttributeIconSize 0
+skinparam ActivityBackgroundColor #eef4ff
+skinparam ActivityBorderColor #1d4ed8
+skinparam ActivityDiamondBackgroundColor #fff7ed
+skinparam ActivityDiamondBorderColor #c2410c
+skinparam swimlaneBorderColor #cbd5e1
+hide empty members
