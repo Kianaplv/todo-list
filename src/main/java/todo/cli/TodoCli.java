@@ -39,6 +39,7 @@ public class TodoCli {
     private void execute(String choice) {
         switch (choice) {
             case "1" -> register();
+            case "2" -> login();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -46,17 +47,31 @@ public class TodoCli {
 
     private void printMenu() {
         out.println("----------------------------------------");
+        if (!service.isLoggedIn()) {
             out.println(" 1) ثبت‌نام");
+            out.println(" 2) ورود");
+        } else {
+        }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
         out.println("----------------------------------------");
     }
 
     private void register() {
+        service.requireLoggedOut();
         String username = ask("نام کاربری");
         String password = ask("رمز عبور (دست‌کم ۸ نویسه)");
         String name = service.register(username, password);
         out.println("حساب «" + name + "» ساخته شد؛ اکنون می‌توانید وارد شوید.");
+    }
+
+    private void login() {
+        service.requireLoggedOut();
+        String username = ask("نام کاربری");
+        String password = ask("رمز عبور");
+        String name = service.login(username, password);
+        out.println("خوش آمدید، " + name + "!");
+        printMenu();
     }
 
     /** رقم‌های فارسی را به لاتین تبدیل می‌کند تا ورودی با صفحه‌کلید فارسی هم پذیرفته شود. */

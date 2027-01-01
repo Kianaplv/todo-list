@@ -1,6 +1,7 @@
 package todo.service;
 
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.Base64;
@@ -17,12 +18,14 @@ public class TodoService {
     private final Clock clock;
     private final Map<Long, User> users = new LinkedHashMap<>();
     private long nextUserId = 1;
+    private User currentUser;
 
     public TodoService(Clock clock) {
         this.clock = clock;
     }
 
     public String register(String username, String password) {
+        requireLoggedOut();
         String name = username.strip();
         if (name.isEmpty()) {
             throw new TodoException("نام کاربری الزامی است.");
@@ -41,6 +44,26 @@ public class TodoService {
         return name;
     }
 
+    public String login(String username, String password) {
+        requireLoggedOut();
+        User user = findUser(username.strip());
+        if (user == null || !matches(password, user.getPasswordHash())) {
+            throw new TodoException("نام کاربری یا رمز عبور نادرست است.");
+        }
+        currentUser = user;
+        return user.getUsername();
+    }
+
+    public boolean isLoggedIn() {
+        return currentUser != null;
+    }
+
+    public void requireLoggedOut() {
+        if (currentUser != null) {
+            throw new TodoException("ابتدا از حساب فعلی خارج شوید.");
+        }
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
@@ -55,6 +78,12 @@ public class TodoService {
         new SecureRandom().nextBytes(salt);
         return Base64.getEncoder().encodeToString(salt)
                 + ":" + Base64.getEncoder().encodeToString(pbkdf2(password, salt));
+    }
+
+    private static boolean matches(String password, String stored) {
+        String[] parts = stored.split(":");
+        byte[] salt = Base64.getDecoder().decode(parts[0]);
+        return MessageDigest.isEqual(Base64.getDecoder().decode(parts[1]), pbkdf2(password, salt));
     }
 
     private static byte[] pbkdf2(String password, byte[] salt) {
