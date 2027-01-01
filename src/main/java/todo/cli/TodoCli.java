@@ -45,6 +45,7 @@ public class TodoCli {
             case "3" -> logout();
             case "4" -> createList();
             case "5" -> showLists();
+            case "6" -> deleteList();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -59,6 +60,7 @@ public class TodoCli {
             out.println(" 3) خروج از حساب");
             out.println(" 4) ایجاد فهرست");
             out.println(" 5) مشاهدهٔ فهرست‌ها");
+            out.println(" 6) حذف فهرست");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -103,6 +105,20 @@ public class TodoCli {
         for (TodoList list : lists) {
             out.println("[" + list.getId() + "] " + list.getName()
                     + " | کارهای انجام‌نشده: " + service.countPending(list.getId()));
+        }
+    }
+
+    private void deleteList() {
+        service.requireLoggedIn();
+        service.deleteList(askId("شناسهٔ فهرست"));
+        out.println("فهرست حذف شد.");
+    }
+
+    private long askId(String label) {
+        try {
+            return Long.parseLong(latinDigits(ask(label)));
+        } catch (NumberFormatException e) {
+            throw new TodoException("شناسه باید عدد باشد.");
         }
     }
 

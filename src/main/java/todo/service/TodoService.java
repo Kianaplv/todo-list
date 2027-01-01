@@ -124,6 +124,15 @@ public class TodoService {
         return list;
     }
 
+    public void deleteList(long listId) {
+        TodoList list = getList(listId);
+        int count = tasksOf(list).size();
+        if (count > 0) {
+            throw new TodoException("فقط فهرست خالی قابل حذف است؛ این فهرست " + count + " کار دارد.");
+        }
+        lists.remove(list.getId());
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
