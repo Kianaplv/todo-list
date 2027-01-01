@@ -1,0 +1,60 @@
+@startuml object
+!include style.iuml
+skinparam objectBackgroundColor #ffffff
+skinparam objectBorderColor #475569
+skinparam nodesep 30
+title kiana is logged in, today = 2027-01-14
+
+object "session: Session" as session {
+  userId = UserId(1)
+}
+object "kiana: User" as kiana {
+  id = UserId(1)
+  username = Username("kiana")
+  passwordHash = PasswordHash("…")
+}
+object "sara: User" as sara {
+  id = UserId(2)
+  username = Username("sara")
+  passwordHash = PasswordHash("…")
+}
+object "university: TodoList" as university {
+  id = ListId(1)
+  ownerId = UserId(1)
+  name = ListName("دانشگاه")
+}
+object "trip: TodoList" as trip {
+  id = ListId(2)
+  ownerId = UserId(1)
+  name = ListName("سفر")
+}
+object "saraUniversity: TodoList" as saraUni {
+  id = ListId(3)
+  ownerId = UserId(2)
+  name = ListName("دانشگاه")
+}
+object "report: Task" as report {
+  id = TaskId(1)
+  listId = ListId(1)
+  title = TaskTitle("گزارش")
+  priority = HIGH
+  deadline = Deadline(2027-01-12)
+  status = PENDING
+}
+object "reading: Task" as reading {
+  id = TaskId(2)
+  listId = ListId(1)
+  title = TaskTitle("مطالعه")
+  priority = LOW
+  deadline = null
+  status = DONE
+}
+session ..> kiana : userId
+kiana -- university
+kiana -- trip
+sara -- saraUni
+university -- report
+university -- reading
+note bottom of report : عقب‌افتاده
+note bottom of trip : فهرست خالی؛ قابل حذف
+@enduml
