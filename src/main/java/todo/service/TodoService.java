@@ -183,6 +183,15 @@ public class TodoService {
         }
     }
 
+    public void changeStatus(long taskId, TaskStatus status) {
+        Task task = getTask(taskId);
+        if (task.getStatus() == status) {
+            throw new TodoException("وضعیت کار هم‌اکنون «"
+                    + (status == TaskStatus.DONE ? "انجام‌شده" : "انجام‌نشده") + "» است.");
+        }
+        task.setStatus(status);
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {

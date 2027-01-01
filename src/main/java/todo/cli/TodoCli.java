@@ -59,6 +59,7 @@ public class TodoCli {
             case "7" -> addTask();
             case "8" -> showTasks();
             case "9" -> editTask();
+            case "10" -> changeStatus();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -77,6 +78,7 @@ public class TodoCli {
             out.println(" 7) افزودن کار");
             out.println(" 8) مشاهدهٔ کارهای یک فهرست");
             out.println(" 9) ویرایش کار");
+            out.println("10) تغییر وضعیت کار");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -175,6 +177,15 @@ public class TodoCli {
         out.println(format(service.getTask(task.getId())));
     }
 
+    private void changeStatus() {
+        service.requireLoggedIn();
+        Task task = service.getTask(askId("شناسهٔ کار"));
+        out.println(format(task));
+        TaskStatus status = parseStatus(ask("وضعیت جدید (1=انجام‌شده، 2=انجام‌نشده)"));
+        service.changeStatus(task.getId(), status);
+        out.println("وضعیت کار به «" + label(status) + "» تغییر کرد.");
+    }
+
     private String format(Task task) {
         return "[" + task.getId() + "] " + task.getTitle()
                 + " | اولویت: " + label(task.getPriority())
@@ -209,6 +220,14 @@ public class TodoCli {
         } catch (DateTimeParseException e) {
             throw new TodoException("مهلت باید تاریخ میلادی معتبر با قالب YYYY-MM-DD باشد.");
         }
+    }
+
+    private TaskStatus parseStatus(String text) {
+        return switch (latinDigits(text)) {
+            case "1", "انجام‌شده" -> TaskStatus.DONE;
+            case "2", "انجام‌نشده" -> TaskStatus.PENDING;
+            default -> throw new TodoException("وضعیت باید انجام‌شده یا انجام‌نشده باشد.");
+        };
     }
 
     private long askId(String label) {
