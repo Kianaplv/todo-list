@@ -4,13 +4,22 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.List;
+import todo.model.Priority;
+import todo.model.Task;
 import todo.model.TodoList;
 import todo.service.TodoException;
 import todo.service.TodoService;
 
 /** رابط خط فرمان؛ شمارهٔ هر گزینهٔ منو همان شمارهٔ داستان کاربری است. */
 public class TodoCli {
+    private static final DateTimeFormatter DATE =
+            DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+
     private final TodoService service;
     private final BufferedReader in;
     private final PrintStream out;
@@ -46,6 +55,7 @@ public class TodoCli {
             case "4" -> createList();
             case "5" -> showLists();
             case "6" -> deleteList();
+            case "7" -> addTask();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -61,6 +71,7 @@ public class TodoCli {
             out.println(" 4) ایجاد فهرست");
             out.println(" 5) مشاهدهٔ فهرست‌ها");
             out.println(" 6) حذف فهرست");
+            out.println(" 7) افزودن کار");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -112,6 +123,34 @@ public class TodoCli {
         service.requireLoggedIn();
         service.deleteList(askId("شناسهٔ فهرست"));
         out.println("فهرست حذف شد.");
+    }
+
+    private void addTask() {
+        service.requireLoggedIn();
+        long listId = service.getList(askId("شناسهٔ فهرست")).getId();
+        String title = ask("عنوان");
+        String priority = ask("اولویت (1=کم، 2=متوسط، 3=زیاد)");
+        String deadline = ask("مهلت YYYY-MM-DD (خالی = بدون مهلت)");
+        Task task = service.addTask(listId, title, parsePriority(priority),
+                deadline.isBlank() ? null : parseDate(deadline));
+        out.println("کار با شناسهٔ " + task.getId() + " اضافه شد.");
+    }
+
+    private Priority parsePriority(String text) {
+        return switch (latinDigits(text)) {
+            case "1", "کم" -> Priority.LOW;
+            case "2", "متوسط" -> Priority.MEDIUM;
+            case "3", "زیاد" -> Priority.HIGH;
+            default -> throw new TodoException("اولویت باید کم، متوسط یا زیاد باشد.");
+        };
+    }
+
+    private LocalDate parseDate(String text) {
+        try {
+            return LocalDate.parse(latinDigits(text), DATE);
+        } catch (DateTimeParseException e) {
+            throw new TodoException("مهلت باید تاریخ میلادی معتبر با قالب YYYY-MM-DD باشد.");
+        }
     }
 
     private long askId(String label) {

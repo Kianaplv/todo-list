@@ -4,6 +4,7 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import todo.model.Priority;
 import todo.model.Task;
 import todo.model.TaskStatus;
 import todo.model.TodoList;
@@ -26,6 +28,7 @@ public class TodoService {
     private final Map<Long, Task> tasks = new LinkedHashMap<>();
     private long nextUserId = 1;
     private long nextListId = 1;
+    private long nextTaskId = 1;
     private User currentUser;
 
     public TodoService(Clock clock) {
@@ -133,6 +136,15 @@ public class TodoService {
         lists.remove(list.getId());
     }
 
+    public Task addTask(long listId, String rawTitle, Priority priority, LocalDate deadline) {
+        TodoList list = getList(listId);
+        String title = validTitle(rawTitle);
+        checkDeadline(deadline);
+        Task task = new Task(nextTaskId++, list.getId(), title, priority, deadline);
+        tasks.put(task.getId(), task);
+        return task;
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
@@ -160,6 +172,21 @@ public class TodoService {
             }
         }
         return result;
+    }
+
+    private String validTitle(String rawTitle) {
+        String title = rawTitle.strip();
+        int length = title.codePointCount(0, title.length());
+        if (length < 1 || length > 80) {
+            throw new TodoException("عنوان کار باید بین ۱ تا ۸۰ نویسه باشد.");
+        }
+        return title;
+    }
+
+    private void checkDeadline(LocalDate deadline) {
+        if (deadline != null && deadline.isBefore(LocalDate.now(clock))) {
+            throw new TodoException("مهلت نمی‌تواند پیش از امروز باشد.");
+        }
     }
 
     private static String hash(String password) {
