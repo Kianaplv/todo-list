@@ -1,0 +1,64 @@
+@startuml class-repository
+!include style.iuml
+set separator none
+skinparam nodesep 30
+skinparam ranksep 45
+
+package todo.repository {
+  interface UserRepository {
+    + nextId(): UserId
+    + save(user: User): void
+    + findByUsername(username: Username): Optional<User>
+  }
+  interface TodoListRepository {
+    + nextId(): ListId
+    + save(list: TodoList): void
+    + findByIdAndOwner(id: ListId, ownerId: UserId): Optional<TodoList>
+    + findByOwnerAndName(ownerId: UserId, name: ListName): Optional<TodoList>
+    + findAllByOwner(ownerId: UserId): List<TodoList>
+    + delete(id: ListId): void
+  }
+  interface TaskRepository {
+    + nextId(): TaskId
+    + save(task: Task): void
+    + findById(id: TaskId): Optional<Task>
+    + findAllByList(listId: ListId): List<Task>
+    + delete(id: TaskId): void
+  }
+}
+
+package todo.repository.memory {
+  class InMemoryUserRepository {
+    - users: Map<UserId, User>
+    - lastId: long
+  }
+  class InMemoryTodoListRepository {
+    - lists: Map<ListId, TodoList>
+    - lastId: long
+  }
+  class InMemoryTaskRepository {
+    - tasks: Map<TaskId, Task>
+    - lastId: long
+  }
+}
+
+package todo.service {
+  interface PasswordHasher {
+    + hash(password: RawPassword): PasswordHash
+    + matches(password: String, hash: PasswordHash): boolean
+  }
+}
+
+package todo.security {
+  class Pbkdf2PasswordHasher {
+    - random: SecureRandom
+    + hash(password: RawPassword): PasswordHash
+    + matches(password: String, hash: PasswordHash): boolean
+  }
+}
+
+PasswordHasher <|.. Pbkdf2PasswordHasher
+UserRepository <|.. InMemoryUserRepository
+TodoListRepository <|.. InMemoryTodoListRepository
+TaskRepository <|.. InMemoryTaskRepository
+@enduml

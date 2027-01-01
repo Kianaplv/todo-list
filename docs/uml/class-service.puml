@@ -1,0 +1,102 @@
+@startuml class-service
+!include style.iuml
+set separator none
+skinparam nodesep 30
+skinparam ranksep 45
+
+package todo.service {
+  class AuthService {
+    - users: UserRepository
+    - hasher: PasswordHasher
+    - session: Session
+    + AuthService(users: UserRepository, hasher: PasswordHasher, session: Session)
+    + register(rawUsername: String, rawPassword: String): Username
+    + login(rawUsername: String, password: String): Username
+    + logout(): void
+    + isLoggedIn(): boolean
+    + requireLoggedIn(): void
+    + requireLoggedOut(): void
+  }
+  class ListService {
+    - lists: TodoListRepository
+    - tasks: TaskRepository
+    - currentUser: CurrentUser
+    + ListService(lists: TodoListRepository, tasks: TaskRepository, currentUser: CurrentUser)
+    + createList(rawName: String): TodoList
+    + summaries(): List<ListSummary>
+    + getList(listId: long): TodoList
+    + deleteList(listId: long): void
+  }
+  class TaskService {
+    - tasks: TaskRepository
+    - lists: TodoListRepository
+    - currentUser: CurrentUser
+    - clock: Clock
+    + TaskService(tasks: TaskRepository, lists: TodoListRepository, currentUser: CurrentUser, clock: Clock)
+    + addTask(listId: long, title: String, priority: Priority, deadline: Optional<LocalDate>): Task
+    + tasksOf(listId: long): List<Task>
+    + getTask(taskId: long): Task
+    + getEditableTask(taskId: long): Task
+    + editTask(taskId: long, edit: TaskEdit): Task
+    + changeStatus(taskId: long, status: TaskStatus): Task
+    + deleteTask(taskId: long): void
+    + overdueTasks(): List<OverdueTask>
+  }
+  interface CurrentUser {
+    + requireId(): UserId
+  }
+  class Session {
+    - userId: UserId
+    + requireId(): UserId
+    ~ isOpen(): boolean
+    ~ open(id: UserId): void
+    ~ close(): void
+  }
+  interface PasswordHasher
+  class ListSummary <<record>> {
+    - list: TodoList
+    - pendingCount: long
+  }
+  class OverdueTask <<record>> {
+    - task: Task
+    - list: TodoList
+  }
+  class TaskEdit <<record>> {
+    - title: Optional<String>
+    - priority: Optional<Priority>
+    - deadline: DeadlineChange
+  }
+  interface "TaskEdit.DeadlineChange" as DeadlineChange <<sealed>>
+  class "TaskEdit.KeepDeadline" as KeepDeadline <<record>>
+  class "TaskEdit.RemoveDeadline" as RemoveDeadline <<record>>
+  class "TaskEdit.SetDeadline" as SetDeadline <<record>> {
+    - date: LocalDate
+  }
+}
+
+package todo.repository {
+  interface UserRepository
+  interface TodoListRepository
+  interface TaskRepository
+}
+
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+AuthService --> Session
+ListService --> TodoListRepository
+ListService --> TaskRepository
+ListService --> CurrentUser
+ListService ..> ListSummary
+TaskService --> TaskRepository
+TaskService --> TodoListRepository
+TaskService --> CurrentUser
+TaskService ..> OverdueTask
+TaskService ..> TaskEdit
+CurrentUser <|.. Session
+TaskEdit *-- "1" DeadlineChange
+DeadlineChange <|.. KeepDeadline
+DeadlineChange <|.. RemoveDeadline
+DeadlineChange <|.. SetDeadline
+AuthService -[hidden]down- ListService
+ListService -[hidden]down- TaskService
+@enduml

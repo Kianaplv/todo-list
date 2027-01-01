@@ -1,0 +1,91 @@
+@startuml domain-model
+!include style.iuml
+skinparam nodesep 35
+skinparam ranksep 45
+
+class User <<entity>> {
+  - id: UserId
+  - username: Username
+  - passwordHash: PasswordHash
+}
+class TodoList <<entity>> {
+  - id: ListId
+  - ownerId: UserId
+  - name: ListName
+}
+class Task <<entity>> {
+  - id: TaskId
+  - listId: ListId
+  - title: TaskTitle
+  - priority: Priority
+  - deadline: Deadline
+  - status: TaskStatus
+  - Task(id: TaskId, listId: ListId, title: TaskTitle, priority: Priority, deadline: Deadline, status: TaskStatus)
+  + {static} create(id: TaskId, listId: ListId, title: TaskTitle, priority: Priority, deadline: Optional<Deadline>): Task
+  + edit(newTitle: TaskTitle, newPriority: Priority, newDeadline: Optional<Deadline>): Task
+  + requireEditable(): void
+  + changeStatus(newStatus: TaskStatus): Task
+  + isPending(): boolean
+  + isOverdue(today: LocalDate): boolean
+}
+
+class Username <<value object>> {
+  - value: String
+}
+class RawPassword <<value object>> {
+  - value: String
+  + toString(): String
+}
+class PasswordHash <<value object>> {
+  - value: String
+  + toString(): String
+}
+class ListName <<value object>> {
+  - value: String
+}
+class TaskTitle <<value object>> {
+  - value: String
+}
+class Deadline <<value object>> {
+  - date: LocalDate
+  + {static} newDeadline(date: LocalDate, today: LocalDate): Deadline
+  + isBefore(day: LocalDate): boolean
+  + compareTo(other: Deadline): int
+}
+class UserId <<value object>> {
+  - value: long
+  + compareTo(other: UserId): int
+}
+class ListId <<value object>> {
+  - value: long
+  + compareTo(other: ListId): int
+}
+class TaskId <<value object>> {
+  - value: long
+  + compareTo(other: TaskId): int
+}
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+enum TaskStatus {
+  PENDING
+  DONE
+}
+
+User "1 owner" -- "0..*" TodoList : owns >
+TodoList "1" -- "0..*" Task : contains >
+
+User *-- "1" UserId
+User *-- "1" Username
+User *-- "1" PasswordHash
+RawPassword ..> PasswordHash : hashed into
+TodoList *-- "1" ListId
+TodoList *-- "1" ListName
+Task *-- "1" TaskId
+Task *-- "1" TaskTitle
+Task *-- "1" Priority
+Task *-- "0..1" Deadline
+Task *-- "1" TaskStatus
+@enduml
