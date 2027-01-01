@@ -11,6 +11,7 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import todo.model.Priority;
 import todo.model.Task;
+import todo.model.TaskStatus;
 import todo.model.TodoList;
 import todo.service.TodoException;
 import todo.service.TodoService;
@@ -56,6 +57,7 @@ public class TodoCli {
             case "5" -> showLists();
             case "6" -> deleteList();
             case "7" -> addTask();
+            case "8" -> showTasks();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -72,6 +74,7 @@ public class TodoCli {
             out.println(" 5) مشاهدهٔ فهرست‌ها");
             out.println(" 6) حذف فهرست");
             out.println(" 7) افزودن کار");
+            out.println(" 8) مشاهدهٔ کارهای یک فهرست");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -134,6 +137,39 @@ public class TodoCli {
         Task task = service.addTask(listId, title, parsePriority(priority),
                 deadline.isBlank() ? null : parseDate(deadline));
         out.println("کار با شناسهٔ " + task.getId() + " اضافه شد.");
+    }
+
+    private void showTasks() {
+        service.requireLoggedIn();
+        TodoList list = service.getList(askId("شناسهٔ فهرست"));
+        List<Task> tasks = service.getTasks(list.getId());
+        if (tasks.isEmpty()) {
+            out.println("فهرست «" + list.getName() + "» کاری ندارد.");
+            return;
+        }
+        out.println("کارهای فهرست «" + list.getName() + "»:");
+        for (Task task : tasks) {
+            out.println(format(task));
+        }
+    }
+
+    private String format(Task task) {
+        return "[" + task.getId() + "] " + task.getTitle()
+                + " | اولویت: " + label(task.getPriority())
+                + " | مهلت: " + (task.getDeadline() == null ? "بدون مهلت" : DATE.format(task.getDeadline()))
+                + " | وضعیت: " + label(task.getStatus());
+    }
+
+    private String label(Priority priority) {
+        return switch (priority) {
+            case LOW -> "کم";
+            case MEDIUM -> "متوسط";
+            case HIGH -> "زیاد";
+        };
+    }
+
+    private String label(TaskStatus status) {
+        return status == TaskStatus.DONE ? "انجام‌شده" : "انجام‌نشده";
     }
 
     private Priority parsePriority(String text) {

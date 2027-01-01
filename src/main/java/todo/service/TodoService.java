@@ -145,6 +145,10 @@ public class TodoService {
         return task;
     }
 
+    public List<Task> getTasks(long listId) {
+        return tasksOf(getList(listId));
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
