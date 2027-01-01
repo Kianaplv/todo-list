@@ -1,0 +1,20 @@
+@startuml deployment
+!include style.iuml
+skinparam nodeBackgroundColor #f8fafc
+skinparam nodeBorderColor #475569
+skinparam artifactBackgroundColor #eef4ff
+skinparam databaseBackgroundColor #fff7ed
+
+actor "کاربر" as user
+node "رایانهٔ کاربر" <<device>> {
+  node "پایانه" <<execution environment>> as terminal
+  node "JVM 17+" <<execution environment>> as jvm {
+    artifact "todo.App\nکلاس‌های برنامه" as app
+    database "Heap\nکاربران، فهرست‌ها و کارها" as heap
+  }
+}
+user -- terminal : صفحه‌کلید و نمایشگر
+terminal -- app : stdin / stdout
+app -- heap : مخزن‌های درون‌حافظه‌ای
+note bottom of heap : با پایان برنامه داده‌ها پاک می‌شوند
+@enduml
