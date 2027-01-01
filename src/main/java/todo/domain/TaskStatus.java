@@ -1,4 +1,4 @@
-package todo.model;
+package todo.domain;
 
 public enum TaskStatus {
     PENDING, DONE
