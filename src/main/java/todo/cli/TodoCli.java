@@ -61,6 +61,7 @@ public class TodoCli {
             case "9" -> editTask();
             case "10" -> changeStatus();
             case "11" -> deleteTask();
+            case "12" -> showOverdueTasks();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -81,6 +82,7 @@ public class TodoCli {
             out.println(" 9) ویرایش کار");
             out.println("10) تغییر وضعیت کار");
             out.println("11) حذف کار");
+            out.println("12) مشاهدهٔ کارهای عقب‌افتاده");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -199,6 +201,17 @@ public class TodoCli {
         }
         service.deleteTask(task.getId());
         out.println("کار حذف شد.");
+    }
+
+    private void showOverdueTasks() {
+        List<Task> tasks = service.getOverdueTasks();
+        if (tasks.isEmpty()) {
+            out.println("کار عقب‌افتاده‌ای ندارید.");
+            return;
+        }
+        for (Task task : tasks) {
+            out.println(format(task) + " | فهرست: " + service.getList(task.getListId()).getName());
+        }
     }
 
     private String format(Task task) {

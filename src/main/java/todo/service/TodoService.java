@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -194,6 +195,22 @@ public class TodoService {
 
     public void deleteTask(long taskId) {
         tasks.remove(getTask(taskId).getId());
+    }
+
+    public List<Task> getOverdueTasks() {
+        requireLoggedIn();
+        LocalDate today = LocalDate.now(clock);
+        List<Task> result = new ArrayList<>();
+        for (TodoList list : myLists()) {
+            for (Task task : tasksOf(list)) {
+                if (task.getStatus() == TaskStatus.PENDING
+                        && task.getDeadline() != null && task.getDeadline().isBefore(today)) {
+                    result.add(task);
+                }
+            }
+        }
+        result.sort(Comparator.comparing(Task::getDeadline).thenComparing(Task::getId));
+        return result;
     }
 
     private User findUser(String username) {
