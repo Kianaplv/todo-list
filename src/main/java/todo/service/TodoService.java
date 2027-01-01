@@ -149,6 +149,40 @@ public class TodoService {
         return tasksOf(getList(listId));
     }
 
+    public Task getTask(long taskId) {
+        requireLoggedIn();
+        Task task = tasks.get(taskId);
+        if (task == null || lists.get(task.getListId()).getOwnerId() != currentUser.getId()) {
+            throw new TodoException("مورد یافت نشد");
+        }
+        return task;
+    }
+
+    public Task getEditableTask(long taskId) {
+        Task task = getTask(taskId);
+        if (task.getStatus() == TaskStatus.DONE) {
+            throw new TodoException("فقط کار انجام‌نشده قابل ویرایش است.");
+        }
+        return task;
+    }
+
+    /** مقدار null برای عنوان یا اولویت یعنی «بدون تغییر»؛ مهلت فقط با changeDeadline عوض می‌شود. */
+    public void editTask(long taskId, String rawTitle, Priority priority,
+                         boolean changeDeadline, LocalDate deadline) {
+        Task task = getEditableTask(taskId);
+        String title = rawTitle == null ? task.getTitle() : validTitle(rawTitle);
+        if (changeDeadline) {
+            checkDeadline(deadline);
+        }
+        task.setTitle(title);
+        if (priority != null) {
+            task.setPriority(priority);
+        }
+        if (changeDeadline) {
+            task.setDeadline(deadline);
+        }
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {

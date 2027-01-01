@@ -58,6 +58,7 @@ public class TodoCli {
             case "6" -> deleteList();
             case "7" -> addTask();
             case "8" -> showTasks();
+            case "9" -> editTask();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -75,6 +76,7 @@ public class TodoCli {
             out.println(" 6) حذف فهرست");
             out.println(" 7) افزودن کار");
             out.println(" 8) مشاهدهٔ کارهای یک فهرست");
+            out.println(" 9) ویرایش کار");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -151,6 +153,26 @@ public class TodoCli {
         for (Task task : tasks) {
             out.println(format(task));
         }
+    }
+
+    private void editTask() {
+        service.requireLoggedIn();
+        Task task = service.getEditableTask(askId("شناسهٔ کار"));
+        out.println(format(task));
+        String title = ask("عنوان جدید (خالی = بدون تغییر)");
+        String priority = ask("اولویت جدید (1=کم، 2=متوسط، 3=زیاد، خالی = بدون تغییر)");
+        String deadline = ask("مهلت جدید YYYY-MM-DD (خالی = بدون تغییر، - = حذف مهلت)");
+        if (title.isEmpty() && priority.isEmpty() && deadline.isEmpty()) {
+            out.println("تغییری وارد نشد.");
+            return;
+        }
+        service.editTask(task.getId(),
+                title.isEmpty() ? null : title,
+                priority.isEmpty() ? null : parsePriority(priority),
+                !deadline.isEmpty(),
+                deadline.isEmpty() || deadline.strip().equals("-") ? null : parseDate(deadline));
+        out.println("کار ویرایش شد.");
+        out.println(format(service.getTask(task.getId())));
     }
 
     private String format(Task task) {
