@@ -1,0 +1,118 @@
+@startuml class-cli
+!include style.iuml
+set separator none
+skinparam ranksep 40
+skinparam nodesep 18
+left to right direction
+
+class App {
+  + {static} main(args: String[]): void
+  + {static} run(in: BufferedReader, out: PrintStream, clock: Clock): void
+}
+
+package todo.cli {
+  class TodoCli {
+    - auth: AuthService
+    - menu: Menu
+    - console: Console
+    + TodoCli(auth: AuthService, menu: Menu, console: Console)
+    + run(): void
+  }
+  class Menu {
+    - commands: List<Command>
+    - console: Console
+    + Menu(commands: List<Command>, console: Console)
+    + print(access: Access): void
+    + find(key: String): Optional<Command>
+  }
+  interface Command {
+    + key(): String
+    + title(): String
+    + access(): Access
+    + execute(): void
+  }
+  enum "Command.Access" as Access {
+    GUEST
+    MEMBER
+  }
+  class Console {
+    - in: BufferedReader
+    - out: PrintStream
+    + Console(in: BufferedReader, out: PrintStream)
+    + println(text: String): void
+    + printError(message: String): void
+    + prompt(label: String): Optional<String>
+    + ask(label: String): String
+    + askId(label: String): long
+  }
+  class InputParser <<utility>> {
+    + {static} parseId(text: String): long
+    + {static} parsePriority(text: String): Priority
+    + {static} parseStatus(text: String): TaskStatus
+    + {static} parseDate(text: String): LocalDate
+    + {static} isYes(text: String): boolean
+    + {static} normalize(text: String): String
+  }
+  class TaskFormatter <<utility>> {
+    + {static} format(task: Task): String
+    + {static} label(priority: Priority): String
+    + {static} label(status: TaskStatus): String
+  }
+}
+
+package todo.cli.command {
+  class RegisterCommand
+  class LoginCommand
+  class LogoutCommand
+  class CreateListCommand
+  class ShowListsCommand
+  class DeleteListCommand
+  class AddTaskCommand
+  class ShowTasksCommand
+  class EditTaskCommand
+  class ChangeStatusCommand
+  class DeleteTaskCommand
+  class ShowOverdueTasksCommand
+}
+
+package todo.service {
+  class AuthService
+  class ListService
+  class TaskService
+}
+
+App ..> TodoCli : <<create>>
+TodoCli --> Menu
+TodoCli --> Console
+Menu o--> "1..*" Command
+Menu --> Console
+Command +-- Access
+Console ..> InputParser
+EditTaskCommand ..> TaskFormatter
+Command <|.. RegisterCommand
+Command <|.. LoginCommand
+Command <|.. LogoutCommand
+Command <|.. CreateListCommand
+Command <|.. ShowListsCommand
+Command <|.. DeleteListCommand
+Command <|.. AddTaskCommand
+Command <|.. ShowTasksCommand
+Command <|.. EditTaskCommand
+Command <|.. ChangeStatusCommand
+Command <|.. DeleteTaskCommand
+Command <|.. ShowOverdueTasksCommand
+RegisterCommand --> AuthService
+LoginCommand --> AuthService
+LogoutCommand --> AuthService
+CreateListCommand --> ListService
+ShowListsCommand --> ListService
+DeleteListCommand --> ListService
+AddTaskCommand --> ListService
+AddTaskCommand --> TaskService
+ShowTasksCommand --> ListService
+ShowTasksCommand --> TaskService
+EditTaskCommand --> TaskService
+ChangeStatusCommand --> TaskService
+DeleteTaskCommand --> TaskService
+ShowOverdueTasksCommand --> TaskService
+@enduml

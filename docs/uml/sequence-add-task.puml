@@ -1,0 +1,54 @@
+@startuml sequence-add-task
+!include style.iuml
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 12
+title افزودن کار
+actor "کاربر" as U
+participant ":TodoCli" as M
+participant ":AddTaskCommand" as C
+participant ":ListService" as LS
+participant ":TaskService" as TS
+participant ":Session" as S
+participant "lists:\nTodoListRepository" as LR
+participant "tasks:\nTaskRepository" as TR
+
+U -> M : 7
+M -> M : requireAccess(MEMBER)
+M -> C ++ : execute()
+C -> U : شناسهٔ فهرست؟
+U --> C : listId
+C -> LS ++ : getList(listId)
+LS -> S : requireId()
+S --> LS : ownerId
+LS -> LR : findByIdAndOwner(id, ownerId)
+LR --> LS : Optional<TodoList>
+alt فهرست پیدا نشد
+  LS --> C : NotFoundException
+  C --> M : NotFoundException
+  M -> U : «مورد یافت نشد»‏
+else فهرست پیدا شد
+  LS --> C -- : list
+  C -> U : عنوان، اولویت و مهلت؟
+  U --> C : title, priority, deadline
+  C -> C : parsePriority, parseDate
+  C -> TS ++ : addTask(listId, title, priority, deadline)
+  TS -> S : requireId()
+  S --> TS : ownerId
+  TS -> LR : findByIdAndOwner(id, ownerId)
+  LR --> TS : Optional<TodoList>
+  TS -> TS : new TaskTitle(title)\nDeadline.newDeadline(date, today)
+  alt مقدار نامعتبر
+    TS --> C : InvalidValueException
+    C --> M : InvalidValueException
+    M -> U : نمایش دلیل رد
+  else همهٔ مقدارها معتبر
+    TS -> TR : nextId()
+    TR --> TS : taskId
+    TS -> TS : Task.create(...)
+    TS -> TR : save(task)
+    TS --> C -- : task
+    C -> U : نمایش شناسهٔ کار تازه
+    C --> M --
+  end
+end
+@enduml

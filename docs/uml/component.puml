@@ -1,0 +1,45 @@
+@startuml component
+!include style.iuml
+skinparam componentStyle uml2
+skinparam componentBackgroundColor #eef4ff
+skinparam componentBorderColor #1d4ed8
+skinparam nodesep 50
+skinparam ranksep 45
+
+package "لایهٔ ارائه" {
+  [todo.cli] as cli
+}
+package "لایهٔ سرویس" {
+  [todo.service] as service
+  interface PasswordHasher
+}
+package "لایهٔ دسترسی به داده" {
+  interface UserRepository
+  interface TodoListRepository
+  interface TaskRepository
+  [todo.repository.memory] as memory
+}
+package "زیرساخت امنیت" {
+  [todo.security] as security
+}
+[todo.domain] as domain
+[todo.App] as app
+
+cli --> service
+service --( UserRepository
+service --( TodoListRepository
+service --( TaskRepository
+service --( PasswordHasher
+memory -up- UserRepository
+memory -up- TodoListRepository
+memory -up- TaskRepository
+security -up- PasswordHasher
+cli ..> domain
+service ..> domain
+memory ..> domain
+security ..> domain
+app ..> cli : <<create>>
+app ..> service : <<create>>
+app ..> memory : <<create>>
+app ..> security : <<create>>
+@enduml

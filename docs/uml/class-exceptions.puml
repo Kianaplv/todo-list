@@ -1,0 +1,32 @@
+@startuml class-exceptions
+!include style.iuml
+
+package todo.domain {
+  abstract class OperationRejectedException {
+    # OperationRejectedException(message: String)
+  }
+  class InvalidValueException {
+    + InvalidValueException(message: String)
+  }
+  class RuleViolationException {
+    + RuleViolationException(message: String)
+  }
+  class AuthenticationException {
+    + AuthenticationException(message: String)
+  }
+  class NotFoundException {
+    + NotFoundException()
+  }
+  class DataAccessException {
+    + DataAccessException(message: String, cause: Throwable)
+  }
+}
+class RuntimeException
+
+RuntimeException <|-- OperationRejectedException
+RuntimeException <|-- DataAccessException
+OperationRejectedException <|-- InvalidValueException
+OperationRejectedException <|-- RuleViolationException
+OperationRejectedException <|-- AuthenticationException
+OperationRejectedException <|-- NotFoundException
+@enduml
