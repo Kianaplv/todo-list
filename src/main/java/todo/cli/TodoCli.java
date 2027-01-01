@@ -1,0 +1,88 @@
+package todo.cli;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.UncheckedIOException;
+import todo.service.TodoException;
+import todo.service.TodoService;
+
+/** رابط خط فرمان؛ شمارهٔ هر گزینهٔ منو همان شمارهٔ داستان کاربری است. */
+public class TodoCli {
+    private final TodoService service;
+    private final BufferedReader in;
+    private final PrintStream out;
+
+    public TodoCli(TodoService service, BufferedReader in, PrintStream out) {
+        this.service = service;
+        this.in = in;
+        this.out = out;
+    }
+
+    public void run() {
+        out.println("مدیریت کارهای روزانه");
+        printMenu();
+        while (true) {
+            String choice = prompt("شمارهٔ عملیات");
+            if (choice == null || latinDigits(choice).equals("0")) {
+                out.println("به امید دیدار!");
+                return;
+            }
+            try {
+                execute(latinDigits(choice));
+            } catch (TodoException e) {
+                out.println("خطا: " + e.getMessage());
+            }
+        }
+    }
+
+    private void execute(String choice) {
+        switch (choice) {
+            case "1" -> register();
+            case "h" -> printMenu();
+            default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
+        }
+    }
+
+    private void printMenu() {
+        out.println("----------------------------------------");
+            out.println(" 1) ثبت‌نام");
+        out.println(" h) نمایش منو");
+        out.println(" 0) پایان برنامه");
+        out.println("----------------------------------------");
+    }
+
+    private void register() {
+        String username = ask("نام کاربری");
+        String password = ask("رمز عبور (دست‌کم ۸ نویسه)");
+        String name = service.register(username, password);
+        out.println("حساب «" + name + "» ساخته شد؛ اکنون می‌توانید وارد شوید.");
+    }
+
+    /** رقم‌های فارسی را به لاتین تبدیل می‌کند تا ورودی با صفحه‌کلید فارسی هم پذیرفته شود. */
+    private static String latinDigits(String text) {
+        StringBuilder result = new StringBuilder();
+        for (char c : text.strip().toCharArray()) {
+            result.append(Character.isDigit(c) ? (char) ('0' + Character.digit(c, 10)) : c);
+        }
+        return result.toString();
+    }
+
+    private String ask(String label) {
+        String line = prompt(label);
+        if (line == null) {
+            throw new TodoException("ورودی پایان یافت.");
+        }
+        return line;
+    }
+
+    private String prompt(String label) {
+        out.print(label + ": ");
+        out.flush();
+        try {
+            return in.readLine();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}
