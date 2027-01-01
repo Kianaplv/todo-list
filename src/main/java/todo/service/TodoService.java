@@ -4,11 +4,14 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import todo.model.TodoList;
 import todo.model.User;
 
 /** همهٔ منطق برنامه و داده‌های درون‌حافظه‌ای نسخهٔ اولیه. */
@@ -17,7 +20,9 @@ public class TodoService {
 
     private final Clock clock;
     private final Map<Long, User> users = new LinkedHashMap<>();
+    private final Map<Long, TodoList> lists = new LinkedHashMap<>();
     private long nextUserId = 1;
+    private long nextListId = 1;
     private User currentUser;
 
     public TodoService(Clock clock) {
@@ -75,6 +80,23 @@ public class TodoService {
         }
     }
 
+    public TodoList createList(String rawName) {
+        requireLoggedIn();
+        String name = rawName.strip();
+        int length = name.codePointCount(0, name.length());
+        if (length < 1 || length > 40) {
+            throw new TodoException("نام فهرست باید بین ۱ تا ۴۰ نویسه باشد.");
+        }
+        for (TodoList list : myLists()) {
+            if (list.getName().equals(name)) {
+                throw new TodoException("فهرستی با این نام دارید.");
+            }
+        }
+        TodoList list = new TodoList(nextListId++, currentUser.getId(), name);
+        lists.put(list.getId(), list);
+        return list;
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
@@ -82,6 +104,16 @@ public class TodoService {
             }
         }
         return null;
+    }
+
+    private List<TodoList> myLists() {
+        List<TodoList> result = new ArrayList<>();
+        for (TodoList list : lists.values()) {
+            if (list.getOwnerId() == currentUser.getId()) {
+                result.add(list);
+            }
+        }
+        return result;
     }
 
     private static String hash(String password) {

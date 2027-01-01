@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import todo.model.TodoList;
 import todo.service.TodoException;
 import todo.service.TodoService;
 
@@ -41,6 +42,7 @@ public class TodoCli {
             case "1" -> register();
             case "2" -> login();
             case "3" -> logout();
+            case "4" -> createList();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -53,6 +55,7 @@ public class TodoCli {
             out.println(" 2) ورود");
         } else {
             out.println(" 3) خروج از حساب");
+            out.println(" 4) ایجاد فهرست");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -80,6 +83,12 @@ public class TodoCli {
         service.logout();
         out.println("از حساب خارج شدید.");
         printMenu();
+    }
+
+    private void createList() {
+        service.requireLoggedIn();
+        TodoList list = service.createList(ask("نام فهرست"));
+        out.println("فهرست «" + list.getName() + "» با شناسهٔ " + list.getId() + " ساخته شد.");
     }
 
     /** رقم‌های فارسی را به لاتین تبدیل می‌کند تا ورودی با صفحه‌کلید فارسی هم پذیرفته شود. */
