@@ -40,6 +40,7 @@ public class TodoCli {
         switch (choice) {
             case "1" -> register();
             case "2" -> login();
+            case "3" -> logout();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -51,6 +52,7 @@ public class TodoCli {
             out.println(" 1) ثبت‌نام");
             out.println(" 2) ورود");
         } else {
+            out.println(" 3) خروج از حساب");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -71,6 +73,12 @@ public class TodoCli {
         String password = ask("رمز عبور");
         String name = service.login(username, password);
         out.println("خوش آمدید، " + name + "!");
+        printMenu();
+    }
+
+    private void logout() {
+        service.logout();
+        out.println("از حساب خارج شدید.");
         printMenu();
     }
 

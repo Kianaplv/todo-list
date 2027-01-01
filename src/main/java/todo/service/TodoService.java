@@ -64,6 +64,17 @@ public class TodoService {
         }
     }
 
+    public void logout() {
+        requireLoggedIn();
+        currentUser = null;
+    }
+
+    public void requireLoggedIn() {
+        if (currentUser == null) {
+            throw new TodoException("برای این عملیات ابتدا وارد حساب خود شوید.");
+        }
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
