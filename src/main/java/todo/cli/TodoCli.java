@@ -60,6 +60,7 @@ public class TodoCli {
             case "8" -> showTasks();
             case "9" -> editTask();
             case "10" -> changeStatus();
+            case "11" -> deleteTask();
             case "h" -> printMenu();
             default -> throw new TodoException("گزینه نامعتبر است؛ برای دیدن منو h را وارد کنید.");
         }
@@ -79,6 +80,7 @@ public class TodoCli {
             out.println(" 8) مشاهدهٔ کارهای یک فهرست");
             out.println(" 9) ویرایش کار");
             out.println("10) تغییر وضعیت کار");
+            out.println("11) حذف کار");
         }
         out.println(" h) نمایش منو");
         out.println(" 0) پایان برنامه");
@@ -184,6 +186,19 @@ public class TodoCli {
         TaskStatus status = parseStatus(ask("وضعیت جدید (1=انجام‌شده، 2=انجام‌نشده)"));
         service.changeStatus(task.getId(), status);
         out.println("وضعیت کار به «" + label(status) + "» تغییر کرد.");
+    }
+
+    private void deleteTask() {
+        service.requireLoggedIn();
+        Task task = service.getTask(askId("شناسهٔ کار"));
+        out.println(format(task));
+        String answer = ask("این کار حذف شود؟ (بله/خیر)").strip();
+        if (!answer.equals("بله") && !answer.equalsIgnoreCase("y")) {
+            out.println("حذف لغو شد.");
+            return;
+        }
+        service.deleteTask(task.getId());
+        out.println("کار حذف شد.");
     }
 
     private String format(Task task) {

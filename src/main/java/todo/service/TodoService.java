@@ -192,6 +192,10 @@ public class TodoService {
         task.setStatus(status);
     }
 
+    public void deleteTask(long taskId) {
+        tasks.remove(getTask(taskId).getId());
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
