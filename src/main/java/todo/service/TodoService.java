@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import todo.model.Task;
+import todo.model.TaskStatus;
 import todo.model.TodoList;
 import todo.model.User;
 
@@ -99,6 +100,30 @@ public class TodoService {
         return list;
     }
 
+    public List<TodoList> getLists() {
+        requireLoggedIn();
+        return myLists();
+    }
+
+    public int countPending(long listId) {
+        int count = 0;
+        for (Task task : tasksOf(getList(listId))) {
+            if (task.getStatus() == TaskStatus.PENDING) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public TodoList getList(long listId) {
+        requireLoggedIn();
+        TodoList list = lists.get(listId);
+        if (list == null || list.getOwnerId() != currentUser.getId()) {
+            throw new TodoException("مورد یافت نشد");
+        }
+        return list;
+    }
+
     private User findUser(String username) {
         for (User user : users.values()) {
             if (user.getUsername().equals(username)) {
@@ -113,6 +138,16 @@ public class TodoService {
         for (TodoList list : lists.values()) {
             if (list.getOwnerId() == currentUser.getId()) {
                 result.add(list);
+            }
+        }
+        return result;
+    }
+
+    private List<Task> tasksOf(TodoList list) {
+        List<Task> result = new ArrayList<>();
+        for (Task task : tasks.values()) {
+            if (task.getListId() == list.getId()) {
+                result.add(task);
             }
         }
         return result;
